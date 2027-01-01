@@ -915,3 +915,16 @@ export interface PaginationParams {
   limit?: number
   cursor?: string
 }
+
+// --- Actor typeahead ---
+
+export interface ActorSuggestion {
+  did: string
+  handle: string
+  displayName?: string
+  avatar?: string
+}
+
+export interface ActorTypeaheadResponse {
+  actors: ActorSuggestion[]
+}

@@ -79,6 +79,7 @@ import type {
   CreateRuleInput,
   UpdateRuleInput,
   ReorderRulesInput,
+  ActorTypeaheadResponse,
 } from './types'
 
 /** Client: relative URLs (empty string). Server: internal Docker network URL. */
@@ -400,6 +401,19 @@ export function searchContent(
     cursor: params.cursor,
   })
   return apiFetch<SearchResponse>(`/api/search${query}`, options)
+}
+
+// --- Actor typeahead ---
+
+export function searchActorsTypeahead(
+  q: string,
+  options?: FetchOptions & { limit?: number }
+): Promise<ActorTypeaheadResponse> {
+  const { limit, ...fetchOptions } = options ?? {}
+  return apiFetch<ActorTypeaheadResponse>(
+    `/api/actors/typeahead${buildQuery({ q, limit })}`,
+    fetchOptions
+  )
 }
 
 // --- Notification endpoints ---

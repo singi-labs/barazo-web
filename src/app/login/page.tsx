@@ -15,6 +15,7 @@ import { useAuth } from '@/hooks/use-auth'
 import { ApiError } from '@/lib/api/client'
 import { cn } from '@/lib/utils'
 import { FormLabel } from '@/components/ui/form-label'
+import { HandleCombobox } from '@/components/handle-combobox'
 
 function LoginContent() {
   const { login, isAuthenticated, isLoading } = useAuth()
@@ -120,21 +121,15 @@ function LoginContent() {
 
           <div className="space-y-1">
             <FormLabel htmlFor="handle">Handle</FormLabel>
-            <input
+            <HandleCombobox
               id="handle"
               name="handle"
-              type="text"
               value={handle}
-              onChange={(e) => setHandle(e.target.value)}
+              onValueChange={setHandle}
               placeholder="alice.bsky.social"
               autoComplete="username"
               required
               disabled={submitting}
-              className={cn(
-                'block w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                'disabled:cursor-not-allowed disabled:opacity-50'
-              )}
             />
           </div>
 
