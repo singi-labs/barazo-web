@@ -50,7 +50,8 @@ export function HandleCombobox({
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(e)
-    if (composing || e.nativeEvent.isComposing) return
+    // keyCode 229: Safari fires compositionend before the committing Enter.
+    if (composing || e.nativeEvent.isComposing || e.keyCode === 229) return
     switch (e.key) {
       case 'ArrowDown':
         if (!open) return

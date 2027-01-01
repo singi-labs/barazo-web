@@ -40,6 +40,11 @@ export function useActorTypeahead(rawQuery: string, enabled: boolean) {
   const query = normalizeQuery(rawQuery)
   const active = enabled && query.length >= ACTOR_TYPEAHEAD_MIN_CHARS && !query.startsWith('did:')
 
+  // Drop stale results as soon as the hook goes inactive (adjust state during render).
+  if (!active && state.actors.length > 0) {
+    setState({ query: '', actors: [] })
+  }
+
   useEffect(() => {
     if (!active) return
     const controller = new AbortController()
@@ -61,7 +66,7 @@ export function useActorTypeahead(rawQuery: string, enabled: boolean) {
     }
   }, [active, query])
 
-  // Only expose results that belong to the current query.
-  const actors = active && state.query === query ? state.actors : []
+  // Keep the previous results while a request for the new query is pending.
+  const actors = active ? state.actors : []
   return { actors }
 }

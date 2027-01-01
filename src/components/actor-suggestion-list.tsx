@@ -3,6 +3,7 @@
  * Options keep DOM focus on the input (aria-activedescendant pattern).
  */
 
+import { useEffect, useRef } from 'react'
 import Image from 'next/image'
 import { User } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
@@ -25,8 +26,19 @@ export function ActorSuggestionList({
   onSelect,
   onHover,
 }: ActorSuggestionListProps) {
+  const listRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (activeIndex < 0) return
+    const el = listRef.current?.children[activeIndex]
+    if (el instanceof HTMLElement && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ block: 'nearest' })
+    }
+  }, [activeIndex])
+
   return (
     <div
+      ref={listRef}
       id={id}
       role="listbox"
       aria-label="Account suggestions"
@@ -49,7 +61,7 @@ export function ActorSuggestionList({
           }}
           className={cn(
             'flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2',
-            index === activeIndex && 'bg-card-hover'
+            index === activeIndex && 'bg-accent text-accent-foreground ring-2 ring-inset ring-ring'
           )}
         >
           <span className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted">

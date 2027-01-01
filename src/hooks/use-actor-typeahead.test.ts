@@ -107,4 +107,24 @@ describe('useActorTypeahead', () => {
     rerender({ q: '' })
     await waitFor(() => expect(result.current.actors).toEqual([]))
   })
+
+  it('keeps previous results while the next query is pending', async () => {
+    server.use(
+      http.get('/api/actors/typeahead', async ({ request }) => {
+        const q = new URL(request.url).searchParams.get('q')
+        if (q === 'ali') await delay(300)
+        return HttpResponse.json({ actors: q === 'ali' ? [alex] : [alice] })
+      })
+    )
+    const { result, rerender } = renderHook(({ q }) => useActorTypeahead(q, true), {
+      initialProps: { q: 'al' },
+    })
+    await waitFor(() => expect(result.current.actors).toEqual([alice]))
+    rerender({ q: 'ali' })
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 250))
+    })
+    expect(result.current.actors).toEqual([alice])
+    await waitFor(() => expect(result.current.actors).toEqual([alex]))
+  })
 })

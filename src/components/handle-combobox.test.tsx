@@ -187,6 +187,59 @@ describe('HandleCombobox', () => {
     fireEvent.compositionEnd(input)
   })
 
+  it('ignores Enter with keyCode 229 (Safari IME commit)', async () => {
+    mockActors()
+    const onSubmit = vi.fn()
+    const user = userEvent.setup()
+    render(<Harness onSubmit={onSubmit} />)
+    const input = screen.getByRole('combobox')
+    await user.type(input, 'al')
+    await screen.findAllByRole('option')
+    await user.keyboard('{ArrowDown}')
+    fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 })
+    expect(input).toHaveValue('al')
+    expect(screen.getByRole('listbox')).toBeInTheDocument()
+  })
+
+  it('keeps the list while typing and resets the highlight so Enter cannot pick a stale option', async () => {
+    mockActors()
+    const onSubmit = vi.fn()
+    const user = userEvent.setup()
+    render(<Harness onSubmit={onSubmit} />)
+    const input = screen.getByRole('combobox')
+    await user.type(input, 'al')
+    await screen.findAllByRole('option')
+    await user.keyboard('{ArrowDown}')
+    await user.keyboard('i')
+    expect(screen.getByRole('listbox')).toBeInTheDocument()
+    expect(input).not.toHaveAttribute('aria-activedescendant')
+    await user.keyboard('{Enter}')
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(input).toHaveValue('ali')
+  })
+
+  it('scrolls the active option into view', async () => {
+    mockActors()
+    const scroll = vi.fn()
+    Element.prototype.scrollIntoView = scroll
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.type(screen.getByRole('combobox'), 'al')
+    await screen.findAllByRole('option')
+    await user.keyboard('{ArrowDown}')
+    expect(scroll).toHaveBeenCalledWith({ block: 'nearest' })
+  })
+
+  it('marks the active option with a ring, not only a background', async () => {
+    mockActors()
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.type(screen.getByRole('combobox'), 'al')
+    await screen.findAllByRole('option')
+    await user.keyboard('{ArrowDown}')
+    expect(screen.getAllByRole('option')[0]).toHaveClass('ring-2', 'ring-ring')
+  })
+
   it('has no axe violations with the list open', async () => {
     mockActors()
     const user = userEvent.setup()
